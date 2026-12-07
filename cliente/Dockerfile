@@ -1,0 +1,1 @@
+# Dockerfile para el cliente (Frontend React + Vite)

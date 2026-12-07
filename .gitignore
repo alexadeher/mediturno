@@ -1,0 +1,21 @@
+# Variables de entorno reales (nunca subir secretos a GitHub)
+.env
+.env.*
+!.env.example
+
+# Dependencias y compilados Frontend (client)
+cliente/node_modules/
+cliente/dist/
+cliente/.vite/
+
+# Compilados y archivos temporales Backend (service - Maven / Java)
+servicio/target/
+servicio/.mvn/wrapper/maven-wrapper.jar
+
+# IDEs y Sistema Operativo
+.idea/
+.vscode/
+*.iml
+.DS_Store
+**/.DS_Store
+Thumbs.db

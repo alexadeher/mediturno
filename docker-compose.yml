@@ -1,0 +1,4 @@
+# docker-compose.yml de MediTurno
+# Pendiente: orquestacion de contenedores en AWS EC2
+#   - servicio (Backend Spring Boot): conectado a MySQL (puerto interno 3306)
+#   - cliente (Frontend React + Vite): servido internamente sin salida directa al host
