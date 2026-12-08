@@ -11,4 +11,5 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByPaciente_IdOrderByProgramadaEnDesc(Long pacienteId);
     List<Cita> findByProgramadaEnBetween(LocalDateTime desde, LocalDateTime hasta);
     List<Cita> findByEstado(EstadoCita estado);
+    List<Cita> findByDoctor_IdAndProgramadaEnBetween(Long doctorId, LocalDateTime desde, LocalDateTime hasta);
 }

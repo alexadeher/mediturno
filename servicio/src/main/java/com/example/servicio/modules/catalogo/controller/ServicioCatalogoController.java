@@ -19,11 +19,13 @@ import java.util.List;
 public class ServicioCatalogoController {
     private final ServicioCatalogoService service;
 
+    @PreAuthorize("hasAnyRole('DOCTOR','RECEPTIONIST')")
     @GetMapping
     public ApiResponse<List<ServicioCatalogo>> listar() {
         return ApiResponse.ok("Servicios", service.listar());
     }
 
+    @PreAuthorize("hasAnyRole('DOCTOR','RECEPTIONIST')")
     @GetMapping("/{id}")
     public ApiResponse<ServicioCatalogo> obtener(@PathVariable Long id) {
         return ApiResponse.ok("Servicios", service.obtener(id));

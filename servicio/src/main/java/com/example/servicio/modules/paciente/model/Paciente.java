@@ -1,10 +1,10 @@
 package com.example.servicio.modules.paciente.model;
 
+import com.example.servicio.modules.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import com.example.servicio.modules.usuario.model.Usuario;
 
 import java.time.LocalDate;
 
@@ -22,6 +22,12 @@ public class Paciente {
     @JoinColumn(name = "user_id", unique = true)
     private Usuario usuario;
 
+    @Column(name = "full_name")
+    private String nombreCompleto;
+
+    @Column(name = "phone", length = 20)
+    private String telefono;
+
     @Column(name = "curp_or_id", nullable = false, unique = true, length = 30)
     private String curpOIdentificacion;
 
@@ -37,4 +43,8 @@ public class Paciente {
     @Column(name = "emergency_contact")
     private String contactoEmergencia;
 
+    // Pacientes creados antes (usuario demo) toman el nombre de su cuenta
+    public String nombreVisible() {
+        return nombreCompleto != null || usuario == null ? nombreCompleto : usuario.getNombreCompleto();
+    }
 }
