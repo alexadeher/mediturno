@@ -32,6 +32,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/login", "/api/prescriptions/verify/**", "/error").permitAll()
+                        .requestMatchers("/api/medical-records/**", "/api/prescriptions/**").hasRole("DOCTOR")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> escribir(res, 401, "No autenticado"))
