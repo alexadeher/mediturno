@@ -2,7 +2,7 @@ import CrudPage from '../../components/CrudPage'
 
 export default function Pacientes() {
     return (
-        <CrudPage key="pacientes" titulo="Pacientes" url="/patients" campos={[
+        <CrudPage key="pacientes" titulo="Pacientes" url="/patients" buscar filasPorPagina={5} campos={[
         { name: 'nombreCompleto', label: 'Nombre', required: true },
         { name: 'curpOIdentificacion', label: 'CURP o ID', required: true },
         { name: 'fechaNacimiento', label: 'Nacimiento', type: 'date', required: true },

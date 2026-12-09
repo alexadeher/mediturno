@@ -1,10 +1,15 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, useDatos } from '../../api/Client'
+import FiltroBusqueda from '../../components/FiltroBusqueda'
+import { useAuth } from '../../context/AuthContext'
 
 const ESTADOS = { PENDING: 'Pendiente', CONFIRMED: 'Confirmada', COMPLETED: 'Completada', CANCELLED: 'Cancelada' }
 
 export default function Agenda() {
+    const { sesion } = useAuth()
     const [filtro, setFiltro] = useState({ fecha: '', estado: '' })
+    const [busqueda, setBusqueda] = useState('')
     const query = new URLSearchParams(Object.entries(filtro).filter(([, v]) => v)).toString()
     const citas = useDatos(`/appointments?${query}`)
     const pacientes = useDatos('/patients')
@@ -12,15 +17,25 @@ export default function Agenda() {
     const servicios = useDatos('/catalog/services')
     const [aviso, setAviso] = useState('')
     const [nuevaFecha, setNuevaFecha] = useState({})
+    const [citaCancelar, setCitaCancelar] = useState(null)
+    const [cancelando, setCancelando] = useState(false)
 
     const ejecutar = async (accion) => {
         try {
         await accion()
         setAviso('')
         citas.recargar()
+        return true
         } catch (e) {
         setAviso(e.message)
+        return false
         }
+    }
+    const confirmarCancelacion = async () => {
+        setCancelando(true)
+        const cancelada = await ejecutar(() => api.patch(`/appointments/${citaCancelar.id}/cancel`))
+        if (cancelada) setCitaCancelar(null)
+        setCancelando(false)
     }
     const crear = (e) => {
         e.preventDefault()
@@ -36,6 +51,11 @@ export default function Agenda() {
         {opciones.map((o) => <option key={o.id} value={o.id}>{o[etiqueta]}</option>)}
         </select>
     )
+    const termino = busqueda.trim().toLocaleLowerCase()
+    const citasFiltradas = citas.datos.filter((c) =>
+        [c.paciente, c.doctor, c.servicio, ESTADOS[c.estado], c.programadaEn]
+            .some((valor) => String(valor ?? '').toLocaleLowerCase().includes(termino))
+    )
 
     return (
         <>
@@ -48,6 +68,8 @@ export default function Agenda() {
             <input name="programadaEn" type="datetime-local" className="input" required />
             <button className="btn">Agendar</button>
         </form>
+        <FiltroBusqueda etiqueta="Buscar paciente, doctor o servicio" value={busqueda}
+            placeholder="Escribe un nombre o servicio" onChange={setBusqueda} />
         <div className="flex gap-3">
             <input type="date" aria-label="Fecha" className="input" value={filtro.fecha}
             onChange={(e) => setFiltro({ ...filtro, fecha: e.target.value })} />
@@ -57,7 +79,7 @@ export default function Agenda() {
             {Object.entries(ESTADOS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
         </div>
-        {citas.datos.map((c) => {
+        {citasFiltradas.map((c) => {
             const url = `/appointments/${c.id}`
             const abierta = c.estado === 'PENDING' || c.estado === 'CONFIRMED'
             const pagada = c.estadoPago === 'PAID'
@@ -66,10 +88,13 @@ export default function Agenda() {
                 <p className="font-semibold">{new Date(c.programadaEn).toLocaleString('es-MX')} · {c.paciente}</p>
                 <p className="text-sm">{c.servicio} con {c.doctor} · {ESTADOS[c.estado]} · ${c.tarifa} {pagada ? 'pagado' : 'sin pagar'}</p>
                 <div className="flex flex-wrap items-center gap-3">
+                {sesion.rol === 'DOCTOR' && c.estado !== 'CANCELLED' && (
+                    <Link className="link" to={`/consulta/${c.id}`}>{c.estado === 'COMPLETED' ? 'Ver consulta' : 'Atender'}</Link>
+                )}
                 {c.estado === 'PENDING' && <button className="link" onClick={() => ejecutar(() => api.patch(`${url}/confirm`))}>Confirmar</button>}
                 {abierta && (
                     <>
-                    <button className="link" onClick={() => window.confirm('¿Cancelar la cita?') && ejecutar(() => api.patch(`${url}/cancel`))}>Cancelar cita</button>
+                    <button className="link" onClick={() => setCitaCancelar(c)}>Cancelar cita</button>
                     <input type="datetime-local" aria-label="Nueva fecha" className="input !w-auto"
                         onChange={(e) => setNuevaFecha({ ...nuevaFecha, [c.id]: e.target.value })} />
                     <button className="link" disabled={!nuevaFecha[c.id]}
@@ -85,6 +110,27 @@ export default function Agenda() {
             </article>
             )
         })}
+        {citaCancelar && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                <section role="dialog" aria-modal="true" aria-labelledby="titulo-cancelar-cita"
+                    className="card w-full max-w-md space-y-4 shadow-xl">
+                    <div>
+                        <h2 id="titulo-cancelar-cita" className="text-lg font-bold">Cancelar cita</h2>
+                        <p className="mt-2 text-sm">
+                            ¿Seguro que deseas cancelar la cita de {citaCancelar.paciente}? Esta acción no se puede deshacer.
+                        </p>
+                    </div>
+                    <div className="flex justify-end gap-3">
+                        <button type="button" className="link" disabled={cancelando}
+                            onClick={() => setCitaCancelar(null)}>Volver</button>
+                        <button type="button" className="btn bg-red-700 hover:bg-red-800"
+                            disabled={cancelando} onClick={confirmarCancelacion}>
+                            {cancelando ? 'Cancelando…' : 'Sí, cancelar cita'}
+                        </button>
+                    </div>
+                </section>
+            </div>
+        )}
         </>
     )
 }
