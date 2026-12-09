@@ -1,4 +1,53 @@
-# docker-compose.yml de MediTurno
-# Pendiente: orquestacion de contenedores en AWS EC2
-#   - servicio (Backend Spring Boot): conectado a MySQL (puerto interno 3306)
-#   - cliente (Frontend React + Vite): servido internamente sin salida directa al host
+# docker-compose de MediTurno
+#   - servicio : backend Spring Boot (rutas bajo /api)
+#   - cliente  : frontend React servido por Nginx
+# La base de datos MySQL es externa (contenedor en la red compartida).
+# Las variables sensibles se leen de un archivo .env (no versionado).
+#
+# Un solo compose para test y prod en el mismo EC2. Lo que cambia por entorno lo fija el Jenkinsfile:
+#   ENV_SUFIJO       -> nombre de contenedores e imagenes (-test / -prod; vacio en local)
+#   ENV_PUERTO_BACK  -> puerto del host para el back  (test 8083, prod 8086)
+#   ENV_PUERTO_FRONT -> puerto del host para el front (test 5173, prod 5176)
+services:
+  mediturno-back:
+    image: mediturno-back${ENV_SUFIJO:-}:v1.0
+    build:
+      context: ./servicio
+    container_name: mediturno-servicios${ENV_SUFIJO:-}
+    environment:
+      DC_SERVER_PORT: ${ENV_SERVER_PORT}
+      DC_DB_HOST: ${ENV_DB_HOST}
+      DC_DB_PORT: ${ENV_DB_PORT}
+      DC_DB_NAME: ${ENV_DB_NAME}
+      DC_DB_USER: ${ENV_DB_USER}
+      DC_DB_PASS: ${ENV_DB_PASS}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      SEED_PASSWORD: ${SEED_PASSWORD}
+      # Origenes que pueden llamar al API (separados por coma)
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      # Zona horaria de la clinica; sin esto el contenedor usa UTC y las citas salen 6 h adelantadas
+      TZ: America/Mexico_City
+    ports:
+      - "${ENV_PUERTO_BACK:-8086}:8080"
+    networks:
+      - mediturno-net
+
+  mediturno-front:
+    image: mediturno-front${ENV_SUFIJO:-}:v1.0
+    build:
+      context: ./cliente
+      args:
+        # Subruta del front y del API en el Nginx compartido (sin definir: raiz y /api)
+        VITE_BASE: ${ENV_FRONT_BASE:-/}
+        VITE_API_URL: ${ENV_FRONT_API_URL:-/api}
+    container_name: mediturno-cliente${ENV_SUFIJO:-}
+    ports:
+      - "${ENV_PUERTO_FRONT:-5176}:80"
+    networks:
+      - mediturno-net
+
+networks:
+  mediturno-net:
+    name: ${NETWORK_NAME:-mediturno-net}
+    external: true
