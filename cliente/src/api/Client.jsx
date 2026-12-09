@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 
-export const api = axios.create({ baseURL: '/api' })
+export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' })
 
 api.interceptors.request.use((config) => {
     const sesion = JSON.parse(sessionStorage.getItem('sesion'))
@@ -14,7 +14,7 @@ api.interceptors.response.use(
     (err) => {
         if (err.response?.status === 401 && err.config.url !== '/auth/login') {
         sessionStorage.removeItem('sesion')
-        window.location.assign('/login')
+        window.location.assign(`${import.meta.env.BASE_URL}login`)
         }
         return Promise.reject(new Error(err.response?.data?.message ?? 'No se pudo conectar con el servidor'))
     },
