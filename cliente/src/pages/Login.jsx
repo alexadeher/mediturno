@@ -18,7 +18,7 @@ export default function Login() {
         <div aria-hidden="true" className="absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-cyan-200/50 blur-3xl" />
         <form onSubmit={enviar} className="card relative w-full max-w-md space-y-6 rounded-2xl border-white/80 p-8 shadow-xl shadow-teal-900/10 sm:p-10">
             <header className="space-y-5 text-center">
-                <img src="/favicon.svg" alt="Logo de MediTurno" className="mx-auto h-16 w-16 drop-shadow-sm" />
+                <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Logo de MediTurno" className="mx-auto h-16 w-16 drop-shadow-sm" />
                 <div className="space-y-2">
                     <h1 className="text-3xl font-bold tracking-tight text-slate-900">Bienvenido a <span className="text-teal-700">MediTurno</span></h1>
                     <p className="text-sm text-slate-500">Ingresa a tu cuenta para continuar</p>
