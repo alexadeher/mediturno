@@ -14,7 +14,7 @@ api.interceptors.response.use(
     (err) => {
         if (err.response?.status === 401 && err.config.url !== '/auth/login') {
         sessionStorage.removeItem('sesion')
-        window.location.assign(`${import.meta.env.BASE_URL}login`)
+        window.location.assign(`${import.meta.env.BASE_URL}#/login`)
         }
         return Promise.reject(new Error(err.response?.data?.message ?? 'No se pudo conectar con el servidor'))
     },

@@ -17,7 +17,7 @@ pipeline {
         COMPOSE_PROJECT_NAME = "mediturno-${ENTORNO}"
         COMPOSE_FILE = 'docker-compose.yml'
         ENV_SUFIJO = "-${ENTORNO}"
-        // Puertos del host: test 8087/5177, prod 8086/5176
+        // Puertos del host: test 8083/5173, prod 8086/5176
         ENV_PUERTO_BACK = "${ENTORNO == 'test' ? '8083' : '8086'}"
         ENV_PUERTO_FRONT = "${ENTORNO == 'test' ? '5173' : '5176'}"
         // Credencial por entorno: mediturno-env-test o mediturno-env-prod

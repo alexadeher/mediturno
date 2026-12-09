@@ -20,7 +20,7 @@ export async function descargarReceta(receta) {
     receta.medicamentos.forEach((m, i) => escribir(`${i + 1}. ${m.nombre}, ${m.dosis}, ${m.frecuencia}, durante ${m.duracion}`))
     if (receta.indicaciones) escribir(`Indicaciones: ${receta.indicaciones}`)
 
-    const url = `${window.location.origin}${import.meta.env.BASE_URL}verify/${receta.hashVerificacion}`
+    const url = `${window.location.origin}${import.meta.env.BASE_URL}#/verify/${receta.hashVerificacion}`
     if (y > 230) { pdf.addPage(); y = 20 }
     pdf.addImage(await QRCode.toDataURL(url), 'PNG', 20, y + 5, 40, 40)
     y += 52
