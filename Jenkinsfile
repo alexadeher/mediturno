@@ -11,7 +11,7 @@ pipeline {
         // configurar 3 variables de entorno
         COMPOSE_PROJECT_NAME = 'mediturno'
         COMPOSE_FILE = 'docker-compose.yml'
-        ENV_FILE = credentials('mediturno-env')
+        ENV_FILE = credentials("${env.GIT_BRANCH?.endsWith('prod') ? 'mediturno-env-prod' : 'mediturno-env-test'}")
     }
 
     stages {
